@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valentine 💘</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: system-ui, sans-serif;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background: radial-gradient(circle at top, #ff5c8a, #141428);
+      color: white;
+    }
+
+    /* Floating hearts background */
+    .heart {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0.25;
+      animation: floatUp 9s linear infinite;
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(110vh);
+      }
+      to {
+        transform: translateY(-15vh);
+      }
+    }
+
+    /* Card */
+    .card {
+      width: 460px;
+      padding: 2.5rem;
+      border-radius: 28px;
+      text-align: center;
+
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      backdrop-filter: blur(14px);
+
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      opacity: 0.85;
+      margin: 6px 0;
+    }
+
+    /* Envelope */
+    .envelope {
+      margin: 25px auto;
+      width: 150px;
+      height: 95px;
+      background: white;
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      transition: transform 0.2s;
+    }
+
+    .envelope:hover {
+      transform: scale(1.05);
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #ff5c8a;
+      clip-path: polygon(0 0, 50% 65%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    /* Letter */
+    .letter {
+      position: absolute;
+      bottom: -120%;
+      left: 10%;
+      width: 80%;
+      height: 95%;
+      background: #fff;
+      color: black;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.85rem;
+      transition: 0.65s ease;
+    }
+
+    .envelope.open .letter {
+      bottom: 8%;
+    }
+
+    /* YouTube Box */
+    #ytBox {
+      display: none;
+      margin-top: 18px;
+      animation: pop 0.4s ease;
+    }
+
+    iframe {
+      width: 100%;
+      height: 200px;
+      border-radius: 18px;
+      border: none;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    /* Buttons */
+    .zone {
+      margin-top: 25px;
+      position: relative;
+      height: 140px;
+    }
+
+    button {
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+      position: absolute;
+    }
+
+    #yesBtn {
+      left: 18%;
+      background: #00f5d4;
+      color: black;
+      box-shadow: 0 0 18px rgba(0,245,212,0.6);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.08);
+    }
+
+    #noBtn {
+      left: 62%;
+      background: rgba(255,255,255,0.85);
+      color: black;
+    }
+
+    /* Result */
+    #result {
+      display: none;
+      margin-top: 20px;
+      font-size: 1.6rem;
+      font-weight: bold;
+      animation: pop 0.4s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Floating hearts -->
+  <script>
+    for (let i = 0; i < 25; i++) {
+      let h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = ["❤️","💘","💖"][Math.floor(Math.random()*3)];
+      h.style.left = Math.random() * 100 + "vw";
+      h.style.animationDelay = Math.random() * 6 + "s";
+      h.style.fontSize = 14 + Math.random() * 28 + "px";
+      document.body.appendChild(h);
+    }
+  </script>
+
+  <!-- Main Card -->
+  <main class="card">
+    <h1>🌙 Luna...</h1>
+    <p>Will you be my Valentine?</p>
+    <p>(Click the envelope 💌)</p>
+
+    <!-- Envelope -->
+    <div class="envelope" id="envelope">
+      <div class="letter">
+        💌 Secret Message:<br><br>
+        You’re my favorite person.<br>
+      </div>
+    </div>
+
+    <!-- Music Text -->
+    <p id="musicText" style="display:none;">
+      🎶 Romantic mode activated…
+    </p>
+
+    <!-- YouTube Song Popup -->
+    <div id="ytBox"></div>
+
+    <!-- Buttons -->
+    <div class="zone" id="zone">
+      <button id="yesBtn">YES 💖</button>
+      <button id="noBtn">NO 🙃</button>
+    </div>
+
+    <div id="result"></div>
+  </main>
+
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const zone = document.getElementById("zone");
+    const result = document.getElementById("result");
+
+    const envelope = document.getElementById("envelope");
+    const ytBox = document.getElementById("ytBox");
+    const musicText = document.getElementById("musicText");
+
+    let musicLoaded = false;
+
+    /* Envelope click opens + shows YouTube */
+   let opened = false;
+
+envelope.addEventListener("click", () => {
+  envelope.classList.toggle("open");
+
+  if (!opened) {
+    window.open(
+      "https://youtu.be/v8oqbWrP1QY?si=UXHuBfNX7pST4w4P",
+      "_blank"
+    );
+    opened = true;
+  }
+});
+
+
+    /* No button runs away */
+    zone.addEventListener("mousemove", () => {
+      const rect = zone.getBoundingClientRect();
+      const x = Math.random() * (rect.width - 90);
+      const y = Math.random() * (rect.height - 50);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    });
+
+    /* Fireworks */
+    function fireworks() {
+      const end = Date.now() + 1800;
+
+      (function frame() {
+        confetti({
+          particleCount: 10,
+          spread: 360,
+          startVelocity: 55,
+          origin: {
+            x: Math.random(),
+            y: Math.random() * 0.4
+          }
+        });
+
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    /* YES click */
+    yesBtn.addEventListener("click", () => {
+      result.style.display = "block";
+      result.textContent = "💖 Valentine unlocked!";
+
+      fireworks();
+    });
+  </script>
+
+</body>
+</html>
